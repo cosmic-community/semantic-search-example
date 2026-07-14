@@ -1,6 +1,7 @@
 // app/docs/[slug]/page.tsx
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { marked } from 'marked'
 import { getDocBySlug } from '@/lib/cosmic'
 import { getMetafieldValue } from '@/lib/cosmic'
 import {
@@ -29,6 +30,7 @@ export default async function DocPage({
   const docType = getDocType(doc)
   const category = getDocCategory(doc)
   const content = getMetafieldValue(doc.metadata?.content)
+  const contentHtml = content ? await marked.parse(content) : ''
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -60,9 +62,9 @@ export default async function DocPage({
         <p className="mt-3 text-lg leading-relaxed text-slate-600">{summary}</p>
       )}
 
-      {content && (
+      {contentHtml && (
         <div className="prose prose-slate mt-8 max-w-none prose-headings:font-semibold prose-a:text-brand-600">
-          <div dangerouslySetInnerHTML={{ __html: content }} />
+          <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
         </div>
       )}
     </div>
